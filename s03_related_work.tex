@@ -11,4 +11,4 @@ A second approach uses the distribution of states across many forecasts to asses
 
 Persistence also depends on the order of these states. The Allan deviation, originally developed to assess clock stability \cite{allan_statistics_1966}, measures changes between adjacent averages in the units of the series. Each change is proportional to a Haar wavelet coefficient \cite{lovejoy_haar_2012}. Matching wavelet variances is an established way to estimate parameters of stochastic processes and calibrate sensors \cite{guerrier_wavelet_2013}.
 
-Matching these statistics across forecast starts lets us target variability without predicting when distant events will occur. We combined this approach with trajectory scoring and compared penalties on Allan deviations and Haar second moments. To separate the choice of statistic from penalty strength, we matched initial gradient norms.
+We combined trajectory scoring with a penalty on Allan deviations across forecast starts. This let us match the size of fluctuations at several timescales without asking the emulator to predict when distant events would occur.

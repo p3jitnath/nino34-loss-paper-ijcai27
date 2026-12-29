@@ -62,9 +62,9 @@ Reserved & \(1.335\) & {\boldmath\(1.249\)} & \(1.916\) & {\boldmath\(1.720\)}\\
 
 \subsection{Variability and Forecast Accuracy}
 
-Of the four losses in Table~\ref{tab:primary-results}, \mbox{ES + Allan} gave the primary MLP the lowest \(D\) on every panel. Compared with ES alone, \(D\) fell by \(37.0\%\) on the original panel, \(24.3\%\) on the replication panel and \(37.7\%\) on the reserved panel. Relative to \mbox{ES + Lag}, the reductions ranged from \(1.0\%\) to \(2.3\%\), with all three intervals including zero.
+For the primary MLP, \mbox{ES + Allan} gave the lowest pooled variability error \(D\) on all three panels among the four losses in Table~\ref{tab:primary-results}. Compared with ES alone, \(D\) fell by \(37.0\%\) on the original panel, \(24.3\%\) on the replication panel and \(37.7\%\) on the reserved panel. The reductions relative to \mbox{ES + Lag} were smaller (\(1.0\%\) to \(2.3\%\)), and all three paired intervals included zero. This ranking applies to the default weights in Table~\ref{tab:primary-results}. Other penalties and regression models sometimes gave lower \(D\) in separate tests.
 
-Table~\ref{tab:primary-results} also shows that gains persisted when we scored paths individually. Adding Allan lowered \(D\) in \(21\) of \(23\) configurations and \(D_{\rm path}\) in \(22\). Only MIROC6 had higher \(D_{\rm path}\). On the reserved panel, the interval for the reduction in \(D\) was \([24.2,41.4]\%\) across seeds and parent blocks (Figure~\ref{fig:variability-errors}) and \([27.9,47.0]\%\) across configurations.
+The improvement over ES alone persisted when we scored paths individually (Table~\ref{tab:primary-results}). Adding Allan lowered \(D\) in \(21\) of \(23\) configurations and \(D_{\rm path}\) in \(22\). Only MIROC6 had higher pathwise error. On the reserved panel, the interval for the reduction in \(D\) was \([24.2,41.4]\%\) across seeds and parent blocks (Figure~\ref{fig:variability-errors}) and \([27.9,47.0]\%\) across configurations.
 
 Across five training settings (Figure~\ref{fig:variability-errors}), reductions in \(D\) ranged from \(2.04\%\) to \(37.68\%\). For the compact network, the replication and reserved intervals included zero. Six-month forecast RMSE changed less (Table~\ref{tab:primary-results}), rising by \(0.370\%\) in replication and \(0.056\%\) on the reserved panel.
 
@@ -72,27 +72,21 @@ Across five training settings (Figure~\ref{fig:variability-errors}), reductions 
 \centering
 \small
 \setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrrrr@{}}
 \toprule
- & \multicolumn{3}{c}{Variability error \(D\)} & ENSO\\
-\cmidrule(lr){2-4}
-Method & Original & Replication & Reserved & power\\
+ & & \multicolumn{3}{c}{Variability error \(D\)} & ENSO\\
+\cmidrule(lr){3-5}
+\(h\) [months] & \(\lambda\) & Original & Replication & Reserved & power [\%]\\
 \midrule
-Initial weights & \(0.2259\) & \(0.2813\) & \(0.3057\) & \(90.5\%\)\\
-\midrule
-ES alone & \(0.2173\) & \(0.2549\) & \(0.2680\) & \(89.6\%\)\\
-Allan, \(1\) month & \(0.1753\) & \(0.2040\) & \(0.2108\) & \(84.5\%\)\\
-Allan, \(1\) month, \(1/3\) & \(0.1699\) & \(0.1975\) & \(0.2043\) & \(86.7\%\)\\
-Allan, \(12\) months & \(0.1909\) & \(0.2515\) & \(0.2356\) & \(95.2\%\)\\
-Allan, \(24\) months & \(0.1836\) & \(0.2612\) & \(0.2414\) & \(93.2\%\)\\
-Allan, all three & \(0.1369\) & \(0.1930\) & \(0.1670\) & \(94.2\%\)\\
-\midrule
-Autoregression & \(0.1324\) & \(0.1986\) & {\boldmath\(0.1594\)} & \(94.6\%\)\\
-Seasonal regression & {\boldmath\(0.1298\)} & {\boldmath\(0.1928\)} & \(0.1700\) & \(94.0\%\)\\
-Compact, ES & \(0.1344\) & \(0.2169\) & \(0.1842\) & {\boldmath\(97.0\%\)}\\
+ES alone & \(0\) & \(0.2173\) & \(0.2549\) & \(0.2680\) & \(89.6\)\\
+\(1\) & \(1\) & \(0.1753\) & \(0.2040\) & \(0.2108\) & \(84.5\)\\
+\(12\) & \(1\) & \(0.1909\) & \(0.2515\) & \(0.2356\) & {\boldmath\(95.2\)}\\
+\(24\) & \(1\) & \(0.1836\) & \(0.2612\) & \(0.2414\) & \(93.2\)\\
+\(1\) & \(1/3\) & \(0.1699\) & \(0.1975\) & \(0.2043\) & \(86.7\)\\
+\(1,12,24\) & \(1\) & {\boldmath\(0.1369\)} & {\boldmath\(0.1930\)} & {\boldmath\(0.1670\)} & \(94.2\)\\
 \bottomrule
 \end{tabular*}
-\caption{Pooled error \(D\) and reserved ENSO power as a percentage of parent power. The primary MLP had \(30\) further updates with ES alone or with the indicated penalty. Weights default to one. The compact network used its initial ES fit. Bold marks minima for \(D\) and power closest to \(100\%\).}
+\caption{Primary MLP after \(30\) updates with the energy score (ES) alone or with an Allan penalty. Each averaging length \(h\) receives an equal share of \(\lambda\). ENSO power on the reserved panel is a percentage of parent power. Bold marks the lowest pooled error \(D\) and the power closest to \(100\%\).}
 \label{tab:allan-scales}
 \end{table}
 
@@ -100,27 +94,21 @@ Compact, ES & \(0.1344\) & \(0.2169\) & \(0.1842\) & {\boldmath\(97.0\%\)}\\
 \centering
 \small
 \setlength{\tabcolsep}{1.25pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{12}{r}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r*{12}{r}@{}}
 \toprule
-& & \multicolumn{4}{c}{Original} & \multicolumn{4}{c}{Replication} & \multicolumn{4}{c}{Reserved}\\
-\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-14}
-Loss & Weight & \(D\) & RMSE & CRPS & ES & \(D\) & RMSE & CRPS & ES & \(D\) & RMSE & CRPS & ES\\
+& \multicolumn{4}{c}{Original} & \multicolumn{4}{c}{Replication} & \multicolumn{4}{c}{Reserved}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\(\lambda\) & \(D\) & RMSE & CRPS & ES & \(D\) & RMSE & CRPS & ES & \(D\) & RMSE & CRPS & ES\\
 \midrule
-ES & --- & \(0.2173\) & \(0.61259\) & \(0.34808\) & \(0.43364\) & \(0.2549\) & {\boldmath\(0.61467\)} & \(0.35194\) & \(0.40647\) & \(0.2680\) & \(0.62739\) & \(0.35655\) & \(0.40674\)\\
-+Allan & \(0.0625\) & \(0.1807\) & \(0.61225\) & \(0.34748\) & \(0.43330\) & \(0.2321\) & \(0.61536\) & {\boldmath\(0.35166\)} & {\boldmath\(0.40642\)} & \(0.2282\) & \(0.62674\) & \(0.35568\) & \(0.40634\)\\
-+Allan & \(0.25\) & \(0.1510\) & \(0.61176\) & {\boldmath\(0.34718\)} & {\boldmath\(0.43311\)} & \(0.2105\) & \(0.61649\) & \(0.35196\) & \(0.40656\) & \(0.1920\) & {\boldmath\(0.62664\)} & {\boldmath\(0.35547\)} & {\boldmath\(0.40604\)}\\
-+Allan & \(1\) & \(0.1369\) & \(0.61176\) & \(0.34754\) & \(0.43321\) & \(0.1930\) & \(0.61694\) & \(0.35245\) & {\boldmath\(0.40642\)} & \(0.1670\) & \(0.62775\) & \(0.35612\) & \(0.40610\)\\
-+Allan & \(4\) & \(0.1304\) & \(0.61177\) & \(0.34791\) & \(0.43362\) & {\boldmath\(0.1848\)} & \(0.61712\) & \(0.35327\) & \(0.40664\) & {\boldmath\(0.1649\)} & \(0.63033\) & \(0.35896\) & \(0.40682\)\\
-+Allan & \(16\) & \(0.1318\) & \(0.61221\) & \(0.34880\) & \(0.43433\) & \(0.1937\) & \(0.61659\) & \(0.35389\) & \(0.40720\) & \(0.1674\) & \(0.63180\) & \(0.36117\) & \(0.40788\)\\
-+Haar & \(0.0625\) & \(0.1508\) & \(0.61175\) & \(0.34733\) & \(0.43319\) & \(0.2092\) & \(0.61670\) & \(0.35255\) & \(0.40667\) & \(0.1929\) & \(0.62695\) & \(0.35578\) & \(0.40613\)\\
-+Haar & \(0.25\) & \(0.1366\) & \(0.61167\) & \(0.34765\) & \(0.43323\) & \(0.1913\) & \(0.61729\) & \(0.35319\) & \(0.40657\) & \(0.1662\) & \(0.62771\) & \(0.35651\) & \(0.40616\)\\
-+Haar & \(1\) & \(0.1311\) & \(0.61161\) & \(0.34800\) & \(0.43361\) & \(0.1854\) & \(0.61725\) & \(0.35388\) & \(0.40669\) & \(0.1704\) & \(0.63043\) & \(0.35945\) & \(0.40701\)\\
-+Haar & \(4\) & \(0.1317\) & \(0.61193\) & \(0.34877\) & \(0.43427\) & \(0.1937\) & \(0.61704\) & \(0.35482\) & \(0.40736\) & \(0.1750\) & \(0.63193\) & \(0.36161\) & \(0.40792\)\\
-+Haar & \(16\) & {\boldmath\(0.1293\)} & {\boldmath\(0.61129\)} & \(0.34867\) & \(0.43466\) & \(0.1897\) & \(0.61727\) & \(0.35608\) & \(0.40805\) & \(0.1740\) & \(0.63158\) & \(0.36185\) & \(0.40886\)\\
-+Haar & Matched & \(0.1379\) & \(0.61165\) & \(0.34768\) & \(0.43324\) & \(0.1929\) & \(0.61684\) & \(0.35273\) & \(0.40651\) & \(0.1683\) & \(0.62768\) & \(0.35625\) & \(0.40611\)\\
+\(0\) & \(0.2173\) & \(0.61259\) & \(0.34808\) & \(0.43364\) & \(0.2549\) & {\boldmath\(0.61467\)} & \(0.35194\) & \(0.40647\) & \(0.2680\) & \(0.62739\) & \(0.35655\) & \(0.40674\)\\
+\(0.0625\) & \(0.1807\) & \(0.61225\) & \(0.34748\) & \(0.43330\) & \(0.2321\) & \(0.61536\) & {\boldmath\(0.35166\)} & {\boldmath\(0.40642\)} & \(0.2282\) & \(0.62674\) & \(0.35568\) & \(0.40634\)\\
+\(0.25\) & \(0.1510\) & {\boldmath\(0.61176\)} & {\boldmath\(0.34718\)} & {\boldmath\(0.43311\)} & \(0.2105\) & \(0.61649\) & \(0.35196\) & \(0.40656\) & \(0.1920\) & {\boldmath\(0.62664\)} & {\boldmath\(0.35547\)} & {\boldmath\(0.40604\)}\\
+\(1\) & \(0.1369\) & {\boldmath\(0.61176\)} & \(0.34754\) & \(0.43321\) & \(0.1930\) & \(0.61694\) & \(0.35245\) & {\boldmath\(0.40642\)} & \(0.1670\) & \(0.62775\) & \(0.35612\) & \(0.40610\)\\
+\(4\) & {\boldmath\(0.1304\)} & \(0.61177\) & \(0.34791\) & \(0.43362\) & {\boldmath\(0.1848\)} & \(0.61712\) & \(0.35327\) & \(0.40664\) & {\boldmath\(0.1649\)} & \(0.63033\) & \(0.35896\) & \(0.40682\)\\
+\(16\) & \(0.1318\) & \(0.61221\) & \(0.34880\) & \(0.43433\) & \(0.1937\) & \(0.61659\) & \(0.35389\) & \(0.40720\) & \(0.1674\) & \(0.63180\) & \(0.36117\) & \(0.40788\)\\
 \bottomrule
 \end{tabular*}
-\caption{Primary MLP variability error \(D\) and forecast scores after adding each penalty to the energy score (ES). At month six, root mean square error (RMSE) and the continuous ranked probability score (CRPS) measure \nino{} errors in \({}^\circ\mathrm C\). Normalised trajectory ES covers all four series over six months. Haar matches uncentred second moments. Weights matched by initial gradient norm averaged \(0.267\), \(0.251\) and \(0.243\) in panel order. Bold marks column minima.}
+\caption{Effect of the three-scale Allan weight \(\lambda\) on the primary MLP. A weight of zero gives the energy score (ES) alone. Lower values indicate smaller pooled variability error \(D\) or better forecasts. Root mean square error (RMSE) and the continuous ranked probability score (CRPS) measure \nino{} errors in \({}^\circ\mathrm C\) at month six. Normalised trajectory ES covers all four series over six months. Bold marks column minima at the precision shown.}
 \label{tab:penalty-weights}
 \end{table*}
 
@@ -134,17 +122,13 @@ On the reserved panel (Table~\ref{tab:episode-persistence}), the share of warm e
 
 \subsection{Averaging Lengths and Weights}
 
-Since most gains came from fast fluctuations (Tables~\ref{tab:error-components} and~\ref{tab:allan-scales}), we tested each scale alone at unit weight. The monthly term gave the lowest \(D\) of the three but reduced reserved ENSO power from \(89.6\%\) to \(84.5\%\) of parent power.
+Combining all three scales gave lower \(D\) than any single scale on every panel (Table~\ref{tab:allan-scales}). At unit weight, the monthly term performed best among the single scales, consistent with the reduction in fast power error in Table~\ref{tab:error-components}. However, it reduced reserved ENSO power from \(89.6\%\) to \(84.5\%\) of parent power. The \(12\)-month term alone came closest to parent ENSO power (\(95.2\%\)).
 
-Reducing the monthly weight to \(1/3\) raised reserved ENSO power to \(86.7\%\) (Table~\ref{tab:allan-scales}). At this fixed monthly weight, adding the two longer averages raised ENSO power to \(94.2\%\) and cut \(D\) by \(19.44\%\), \(2.29\%\) and \(18.25\%\) in panel order. The combined penalty gave lower \(D\) than any single scale.
+Reducing the monthly weight to \(1/3\) raised reserved ENSO power to \(86.7\%\) (Table~\ref{tab:allan-scales}). At this fixed monthly weight, adding the \(12\)- and \(24\)-month terms raised it further to \(94.2\%\). The same change reduced \(D\) by \(19.44\%\) on the original panel, \(2.29\%\) on the replication panel and \(18.25\%\) on the reserved panel.
 
-Table~\ref{tab:penalty-weights} shows that raising \(\lambda\) from \(1\) to \(4\) lowered \(D\) but raised CRPS and trajectory ES in every panel. Relative to unit-weight Allan, quarter-weight Haar also lowered \(D\) (by \(0.18\%\) to \(0.88\%\)) and raised both scores.
-
-At unit weight (Table~\ref{tab:penalty-weights}), Haar and Allan differed in \(D\) by up to \(4.2\%\). Matching initial gradient norms narrowed this gap to \(0.8\%\), with Allan ahead on the original and reserved panels. With this control, Haar gave lower RMSE, while Allan gave lower CRPS and trajectory ES. The forecast differences were below \(0.1\%\).
+With all three scales fixed, we varied the total weight \(\lambda\) (Table~\ref{tab:penalty-weights}). Among the weights tested, \(\lambda=4\) gave the lowest \(D\) on all three panels. Compared with the default \(\lambda=1\), however, it increased both CRPS and trajectory ES on every panel.
 
 \subsection{Regional and Global Emulators}
-
-Table~\ref{tab:allan-scales} also compares regression models with the primary MLP. Of these methods, seasonal regression gave the lowest \(D\) on both the original and replication panels. On the reserved panel, autoregression gave the lowest \(D\), while the compact network reproduced ENSO power most closely.
 
 \begin{table}[t]
 \centering
@@ -163,4 +147,6 @@ Primary MLP, ES + Allan & \(320\) & \(0.339\) & {\boldmath\(94.9\)} & \(57.3\)\\
 \label{tab:coupled-comparison}
 \end{table}
 
-With \(80\) GFDL-CM4 training years (Table~\ref{tab:coupled-comparison}), adding Allan cut \(D_{\rm path}\) from \(0.479\) to \(0.339\) (\(29.2\%\)). The single \mbox{SamudrACE2} path scored \(0.338\), within the middle \(90\%\) of primary MLP errors with Allan. The primary MLP reproduced \(94.9\%\) of fast and \(57.3\%\) of ENSO power, versus \(71.6\%\) and \(68.0\%\) for \mbox{SamudrACE2}.
+With \(80\) GFDL-CM4 training years (Table~\ref{tab:coupled-comparison}), adding Allan cut \(D_{\rm path}\) from \(0.479\) to \(0.339\) (\(29.2\%\)). The single \mbox{SamudrACE2} path scored \(0.338\), within the middle \(90\%\) of primary MLP errors with Allan.
+
+The two emulators differed in which fluctuations they reproduced most closely (Table~\ref{tab:coupled-comparison}). The primary MLP with Allan reproduced \(94.9\%\) of fast and \(57.3\%\) of ENSO power, versus \(71.6\%\) and \(68.0\%\) for \mbox{SamudrACE2}.

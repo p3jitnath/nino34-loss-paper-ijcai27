@@ -18,11 +18,9 @@ We repeated the paired test for seasonal and compact networks that corrected sea
 
 \subsection{Alternative Training Objectives}
 
-Two controls matched standard deviations (\mbox{ES + SD}) or the root mean square of \(z_{t+h}-z_t\) at the same three lags (\mbox{ES + Lag}). Both used squared relative errors as in Equation~\eqref{eq:loss}. To assess each averaging length, we also trained with single scales and with the monthly term alone at weight \(1/3\).
+We compared ES alone with three ways of penalising variability errors in the primary MLP. Matching standard deviations (\mbox{ES + SD}) ignores the order of months. To account for that order, \mbox{ES + Lag} matched the root mean square of \(z_{t+h}-z_t\) at lags of \(1\), \(12\) and \(24\) months. At the same scales, \mbox{ES + Allan} compared changes between adjacent averages. All three penalties used squared relative errors and unit weight.
 
-For \(S=A_{h,j}(X)/A_{h,j}(R)\), matching Haar second moments (\mbox{ES + Haar}) replaces \((S-1)^2\) with \((S^2-1)^2=(S-1)^2(S+1)^2\). Thus a weight of \(1/4\) matches Allan's curvature at \(S=1\). Away from this point, the gradients can differ. We therefore measured the gradient norm of each penalty on eight shared batches before clipping and fixed the Haar weight for each fit at the ratio of their means (Allan over Haar). We also varied both weights from \(1/16\) to \(16\).
-
-To predict monthly changes, autoregression used six lags of all four variables, annual sine and cosine terms and an intercept. We generated paths by resampling joint least squares residuals. Seasonal regression used six lags and \(24\)-month means, annually varying coefficients, unit ridge regularisation and Gaussian innovations with monthly covariance.
+We then varied the averaging lengths in Equation~\eqref{eq:loss}. For each scale alone, we set \(\lambda=1\) and averaged the penalty over all \(F\) variables. Because each scale contributes one third of the total weight in the combined penalty, we also tested the monthly term alone at \(\lambda=1/3\). Finally, we held the three scales fixed and varied their total weight from \(1/16\) to \(16\).
 
 \subsection{Free Simulations and Forecasts}
 \label{sec:free-simulations}
