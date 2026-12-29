@@ -1,0 +1,14 @@
+\section{Related Works}
+\label{sec:related-work}
+
+\subsection{Learning from Trajectories}
+
+A proper scoring rule gives the true forecast distribution the lowest expected loss. Pacchiardi et al.~\shortcite{pacchiardi_forecasting_2024} used such rules to train generative forecasters. To capture dependence over time, Brolly~\shortcite{brolly_trajectories_2026} scored whole trajectories in a turbulence model. Naskar et al.~\shortcite{naskar_cpss_2027} likewise used the energy score to evaluate weighted paths from their Conditional Projective Scenario System.
+
+A second approach uses the distribution of states across many forecasts to assess variability. For example, Zhu et al.~\shortcite{zhu_stochastic_2023} trained stochastic models to reproduce selected statistics, while Schiff et al.~\shortcite{schiff_dyslim_2024} matched properties of the state distributions of chaotic systems.
+
+\subsection{Measuring Fluctuations Across Scales}
+
+Persistence also depends on the order of these states. The Allan deviation, originally developed to assess clock stability \cite{allan_statistics_1966}, measures changes between adjacent averages in the units of the series. Each change is proportional to a Haar wavelet coefficient \cite{lovejoy_haar_2012}. Matching wavelet variances is an established way to estimate parameters of stochastic processes and calibrate sensors \cite{guerrier_wavelet_2013}.
+
+Matching these statistics across forecast starts lets us target variability without predicting when distant events will occur. We combined this approach with trajectory scoring and compared penalties on Allan deviations and Haar second moments. To separate the choice of statistic from penalty strength, we matched initial gradient norms.

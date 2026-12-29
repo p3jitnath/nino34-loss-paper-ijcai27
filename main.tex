@@ -1,0 +1,51 @@
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
+\usepackage{times}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[small]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[switch]{lineno}
+\linenumbers
+
+\renewcommand{\ttdefault}{cmtt}
+\urlstyle{tt}
+\renewcommand{\thefootnote}{\alph{footnote}}
+\newcommand{\todo}[1]{\begingroup\sethlcolor{yellow}\hl{\textbf{TODO:} #1}\endgroup}
+
+\newcommand{\nino}{Ni\~no~3.4}
+\newcommand{\degC}{\,^{\circ}\mathrm{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+
+\pdfinfo{
+/TemplateVersion (IJCAI.2027.1)
+}
+\title{A Multiscale Loss for ENSO Variability in Neural Climate Emulators}
+\author{}
+
+\begin{document}
+\maketitle
+\input{s01_abstract}
+\input{s02_introduction}
+\input{s03_related_work}
+\input{s04_loss}
+\input{s05_experiments}
+\input{s06_results}
+\input{s07_spatial}
+\input{s08_discussion}
+\input{s09_conclusion}
+
+\clearpage
+\input{s10_statements}
+\bibliographystyle{named}
+\bibliography{references}
+\end{document}

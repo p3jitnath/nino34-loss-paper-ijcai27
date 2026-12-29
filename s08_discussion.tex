@@ -1,0 +1,24 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Choice of Training Penalty}
+
+Among the four losses in Table~\ref{tab:primary-results}, \mbox{ES + Allan} gave the primary MLP the lowest \(D\) on every panel. Shared weights, histories and noise isolated the effect of adding Allan to ES. Lower \(D_{\rm path}\) in \(22\) configurations showed that pooling alone could not explain the gain.
+
+With Haar, the comparison depended on penalty strength (Table~\ref{tab:penalty-weights}). Matching initial gradient norms narrowed the largest gap in \(D\) from \(4.2\%\) to \(0.8\%\). Quarter-weight Haar gave slightly lower \(D\), but Allan gave lower CRPS and trajectory ES than both quarter-weight and gradient-matched Haar. We favour Allan because it measures fluctuations in the original units and treats equal percentage shortfalls and excesses alike. The factor \((S+1)^2\) in Haar matching penalises excesses more heavily.
+
+Sampling variance contributes to the penalty even when a batch statistic is correct on average, so the loss need not be proper. For free simulations, we suggest starting at \(\lambda=1\). Raising it to \(4\) lowered \(D\) but worsened both probabilistic scores (Table~\ref{tab:penalty-weights}). When forecasts matter, we suggest testing \(\lambda\in\{0,1/4,1\}\) on validation data and minimising \(D\) subject to preset limits on increases in CRPS and trajectory ES over ES alone.
+
+\subsection{Changes Across Averaging Lengths}
+
+The replication panel illustrates why ENSO needs a separate check (Tables~\ref{tab:primary-results} and~\ref{tab:error-components}). Pooled error fell by \(24.3\%\) even though ENSO power error rose by \(4.6\%\). Omitting fast power turned the gain into a \(1.3\%\) increase in error.
+
+Longer averages retain sustained warming as rapid reversals cancel. At fixed monthly weight, adding them raised reserved ENSO power from \(86.7\%\) to \(94.2\%\) of parent power (Table~\ref{tab:allan-scales}). Allan also improved estimates of second-year persistence (Table~\ref{tab:episode-persistence}). This measure counts \(13\)- and \(24\)-month episodes equally, however, and errors in full duration distributions fell in only three of six comparisons.
+
+\subsection{Regional and Global Comparisons}
+
+Seasonal regression gave lower \(D\) than the primary MLP with Allan in the original and replication panels (Table~\ref{tab:allan-scales}). Its monthly coefficients can capture seasonal changes in anomaly growth \cite{chen_dynamics_2022}.
+
+Similar scores can also conceal different strengths. On \nino{} (Table~\ref{tab:coupled-comparison}), the primary MLP with Allan came within \(0.001\) of one \mbox{SamudrACE2} path. The global emulator reproduced ENSO power more closely, while the primary MLP better reproduced rapid fluctuations. Their similar errors on one index tell us little about how well they reproduce interactions between winds and SST.
+
+Accurate fluctuations can coexist with biased temperatures because constant offsets cancel in each difference. Constraining ten-year means cut mean SST error by \(39.4\%\), or \(13.2\%\) after paired exclusions (Table~\ref{tab:spatial-errors}). Yet the root mean square trend reached \(0.978\degC\) per century against \(0.076\degC\) in the parents. In century-scale studies, this drift could obscure warming due to rising greenhouse gas concentrations.

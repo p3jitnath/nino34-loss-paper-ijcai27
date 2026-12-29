@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this study, we investigated whether a multiscale Allan penalty could help neural emulators reproduce long-term climate variability. Adding it to the energy score reduced variability error in \(21\) of \(23\) climate model configurations after pooling paths and in \(22\) when we scored paths separately.
+
+Most gains came from correcting rapid fluctuations. On the reserved panel, longer averages also restored some El Ni\~no--Southern Oscillation power and the full loss improved estimates of second-year persistence in both phases.
+
+With \(80\) training years, mean pathwise error for \nino{} fell from \(0.479\) to \(0.339\) for the primary multilayer perceptron (\(2{,}308\) parameters). One path from \mbox{SamudrACE2} (\(\sim\!315\) million parameters) scored \(0.338\). A single run left open how closely the models would agree across repeated simulations.
+
+This study established that a penalty computed on ten-year paths improved estimates of variability over \(150\) years. A natural next step would be to test the loss in coupled ocean--atmosphere emulators. To estimate how often warm episodes might persist in the future, such models would also need to distinguish forced warming from temperature drift.

@@ -1,0 +1,93 @@
+\subsection{Climate Model Records}
+\label{sec:records}
+
+We used member \texttt{r1i1p1f1} of each CMIP6 pre-industrial control run, in which greenhouse gas concentrations and other external influences stay fixed. In each run, we tracked SST (\texttt{tos}) in \nino{} and the cooler eastern Pacific, eastward wind stress (\texttt{tauu}, wind force per unit ocean area) and equatorial sea level (\texttt{zos}), which reflects changes in warm water volume \cite{bosc_waves_2008}.
+
+Seven configurations formed the original panel. One, the Community Earth System Model version~2, supplied two disjoint records. We repeated the comparison on eight more configurations (replication panel). Before training on the final eight (reserved panel), we fixed the main losses, scales, schedule and metrics. We examined penalty weights, forecast distributions and physical behaviour after seeing all panels.
+
+Within each record (Figure~\ref{fig:experimental-workflow}), we trained on the first \(300\) years, validated on the next \(50\) and tested on the last \(150\). We estimated calendar-month means and anomaly standard deviations on the training period to standardise all three periods. Each history and its targets stayed within one period.
+
+\subsection{Paired Training Runs}
+\label{sec:training}
+
+At each step, the primary MLP took \(34\) inputs, including \(24\) values from six past states and four \(24\)-month means. We encoded target month \(m\) (January \(=0\)) as \((\sin(2\pi m/12),\cos(2\pi m/12))\) and drew four independent standard Gaussian inputs per member and month. Two \(32\)-unit hyperbolic tangent layers fed four linear outputs, giving \(2{,}308\) parameters. We added the predicted changes to the latest state.
+
+For the initial fit, we used Adam \cite{kingma_adam_2015} for \(60\) epochs at learning rate \(0.003\), clipping gradient norms at one. Batches held up to \(128\) shuffled histories with four paths each. After training on \(24\)-month paths, we copied the weights with the lowest validation ES (Figure~\ref{fig:experimental-workflow}). For each of \(30\) updates at learning rate \(0.0005\) on \(120\)-month paths, both copies used the same \(B=32\) histories and \(M=4\) noise sequences per history. Both minimised ES, one with the Allan penalty.
+
+We repeated the paired test for seasonal and compact networks that corrected seasonal regression, and for an MLP and a gated recurrent unit (GRU) \cite{cho_encoder_2014} initially trained on \(12\)-month paths. Each setting used \(20\) pairs of runs per record, one pair per seed. We used AI assistance to implement and run the experiments in Sections~\ref{sec:training}--\ref{sec:grid}.
+
+\subsection{Alternative Training Objectives}
+
+Two controls matched standard deviations (\mbox{ES + SD}) or the root mean square of \(z_{t+h}-z_t\) at the same three lags (\mbox{ES + Lag}). Both used squared relative errors as in Equation~\eqref{eq:loss}. To assess each averaging length, we also trained with single scales and with the monthly term alone at weight \(1/3\).
+
+For \(S=A_{h,j}(X)/A_{h,j}(R)\), matching Haar second moments (\mbox{ES + Haar}) replaces \((S-1)^2\) with \((S^2-1)^2=(S-1)^2(S+1)^2\). Thus a weight of \(1/4\) matches Allan's curvature at \(S=1\). Away from this point, the gradients can differ. We therefore measured the gradient norm of each penalty on eight shared batches before clipping and fixed the Haar weight for each fit at the ratio of their means (Allan over Haar). We also varied both weights from \(1/16\) to \(16\).
+
+To predict monthly changes, autoregression used six lags of all four variables, annual sine and cosine terms and an intercept. We generated paths by resampling joint least squares residuals. Seasonal regression used six lags and \(24\)-month means, annually varying coefficients, unit ridge regularisation and Gaussian innovations with monthly covariance.
+
+\subsection{Free Simulations and Forecasts}
+\label{sec:free-simulations}
+
+In a free simulation, predictions replace new measurements. From the final \(24\) training months, we started \(16\) free simulations per fit and kept \(150\) years after a ten-year warm-up. We flagged but retained paths on which any variable exceeded \(12\) training standard deviations in magnitude.
+
+For \nino{}, we measured standard deviation and power, the variance within a range of periods. Within each \(600\)-month block, we removed calendar-month means and a linear trend. We summed power over \(7\)--\(25\) cycles per block for ENSO (\(2\)--\(8\) years), \(7\)--\(12\) for slow fluctuations (\(4\)--\(8\) years) and \(50\)--\(300\) for fast fluctuations (\(2\)--\(12\) months). The ENSO band thus includes all slow periods. We averaged statistic \(k\) over blocks and paths for the emulator (\(q_k\)) and over test blocks for the parent (\(q_k^*\)), giving variability error
+\begin{equation}
+D=\frac14\sum_{k=1}^{4}\left|\log(q_k/q_k^*)\right|.
+ \label{eq:score}
+\end{equation}
+The pooled error \(D\) penalises doubling and halving equally. Scoring paths separately and then averaging gave \(D_{\rm path}\). We averaged scores over seeds and then over records within each configuration to weight configurations equally.
+
+We also ran \mbox{SamudrACE2}-CM4, a global emulator with about \(315\) million parameters \cite[Figure~1]{duncan_samudrace_2026}, using the released checkpoint \cite{allen_samudrace_2026}. We trained the primary MLP on the same \(80\) GFDL-CM4 control years (\(156\)--\(235\)) and validated on years \(236\)--\(240\). Training for \mbox{SamudrACE2} also included scenarios with rising carbon dioxide. We scored one global path (years \(255\)--\(404\)) and all primary MLP paths against years \(501\)--\(650\).
+
+To examine persistence and seasonality, we measured \(12\)-month autocorrelation and the ratio of November--January to March--May standard deviations.
+
+We also counted El Ni\~no and La Ni\~na episodes, defined by at least five consecutive three-month running means of \nino{} at or above \(+0.5\degC\) or at or below \(-0.5\degC\), respectively \cite[Figure~4]{lheureux_relative_2024}. Episodes reaching a second year had at least \(13\) qualifying months. We excluded episodes touching block boundaries and summed absolute differences in cumulative duration probabilities for each phase.
+
+For forecasts, the primary MLP used \(24\) months of history at \(1{,}771\) test dates. We computed month-six \nino{} root mean square error (RMSE) using the mean across \(20\) fits with \(16\) members each. Within each fit, fair CRPS scored \nino{} at month six, while normalised trajectory ES scored all four variables jointly over six months.
+
+\subsection{Uncertainty in Error Estimates}
+
+We report reductions in \(D\) as \(100(1-D_{\rm new}/D_{\rm base})\%\) and changes in forecast error \(e\) as \(100(e_{\rm new}/e_{\rm base}-1)\%\). We resampled seeds and \(50\)-year parent blocks for \(D\), and blocks of \(60\) start dates for forecasts. Each interval covers the central \(95\%\) of \(10{,}000\) paired draws.
+
+For second-year persistence, we resampled configurations, paired fits and parent blocks. We also resampled configurations separately for \(D\). Models share components \cite{kuma_genealogy_2023}, and three parent blocks per record offer limited information on slow variability \cite{planton_uncertainty_2024}. We therefore treat the intervals as sensitivity checks.
+
+\begin{figure*}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/variability-errors}
+\caption{Reduction in \nino{} variability error \(D\) after adding the Allan penalty to the energy score (ES). Dots show estimates and bars show \(95\%\) intervals from paired resampling of seeds and parent blocks. We first trained the primary MLP on \(24\)-month paths. All five settings then used \(120\)-month paths, with only noise amplitudes changing in the compact network. GRU denotes a gated recurrent unit. Figure prepared with AI assistance.}
+\label{fig:variability-errors}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrccrlrrrl@{}}
+\toprule
+& \multicolumn{4}{c}{Variability error \(D\)} & \multicolumn{2}{c}{Wins} & \multicolumn{2}{c}{Reduction in \(D\) [\%]} & \multicolumn{2}{c}{RMSE [\({}^\circ\mathrm C\)]} & \multicolumn{2}{c}{RMSE change [\%]}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(l){12-13}
+Panel & ES & +SD & +Lag & +Allan & Pooled & Pathwise & Estimate & \(95\%\) interval & ES & +Allan & Estimate & \(95\%\) interval\\
+\midrule
+Original & \(0.2173\) & \(0.1870\) & \(0.1384\) & {\boldmath\(0.1369\)} & \(7/7\) & \(7/7\) & \(37.03\) & \([23.0,47.9]\) & \(0.6126\) & {\boldmath\(0.6118\)} & \(-0.135\) & \([-0.363,\phantom{-}0.103]\)\\
+Replication & \(0.2549\) & \(0.2538\) & \(0.1950\) & {\boldmath\(0.1930\)} & \(6/8\) & \(7/8\) & \(24.27\) & \([\phantom{0}9.4,41.7]\) & {\boldmath\(0.6147\)} & \(0.6169\) & \(+0.370\) & \([\phantom{-}0.135,\phantom{-}0.606]\)\\
+Reserved & \(0.2680\) & \(0.2401\) & \(0.1709\) & {\boldmath\(0.1670\)} & \(8/8\) & \(8/8\) & \(37.68\) & \([27.9,47.0]\) & {\boldmath\(0.6274\)} & \(0.6277\) & \(+0.056\) & \([-0.223,\phantom{-}0.349]\)\\
+\bottomrule
+\end{tabular*}
+\caption{Primary MLP test scores by panel of climate model configurations. We added a penalty on standard deviations (SD), lagged changes (Lag) or Allan deviations to the energy score (ES). Wins count configurations where \mbox{ES + Allan} improved on ES alone after pooling paths (\(D\)) or scoring them individually (\(D_{\rm path}\)). Paired \(95\%\) intervals compare these two losses by resampling configurations for \(D\) and start dates for six-month root mean square error (RMSE). All three paired intervals for \(D\) reductions relative to \mbox{ES + Lag} included zero. Bold marks the lowest error in each group per row.}
+\label{tab:primary-results}
+\end{table*}
+
+\subsection{Evaluation of SST Maps}
+\label{sec:grid}
+
+To assess where errors arise, we replaced the two SST indices with \(5\times12\) cells spanning \(10^\circ\mathrm S\)--\(10^\circ\mathrm N\) and \(150^\circ\mathrm E\)--\(90^\circ\mathrm W\). With wind stress and sea level, this gave \(62\) variables. Using one Gaussian draw per variable and the primary MLP's two hidden layers gave the gridded MLP \(498\) inputs and \(19{,}070\) parameters.
+
+We averaged SST anomalies over the \(15\) \nino{} cells by area. Across the grid we computed area-weighted absolute log power errors and the spatial RMSE of mean SST. To distinguish drift from a constant offset, we fitted linear trends to annual ensemble means in each cell and took the area-weighted root mean square of the slopes.
+
+The Allan penalty cannot detect a constant offset \(c\) because \(A_h(z+c)=A_h(z)\). Opposite offsets can also cancel across paths. To capture such errors, we used the root mean square of \(h\)-month means \cite{dimitriadis_climacogram_2015},
+\begin{equation}
+ L_{h,j}(Z)=\sqrt{\av{\bar z_{t,h,j}^{\,2}}}.
+ \label{eq:level}
+\end{equation}
+At \(h=120\) months, we used one mean per path and every overlapping ten-year mean in \(R\). For two paths with means \(+1\) and \(-1\), the pooled mean is zero but \(L_{120,j}=1\). We write \(L\) for the mean squared relative error in \(L_{120,j}\) across variables.
+
+We gave the level penalty \(L\) a weight of \(1/4\) and the Allan penalty a weight of \(3/4\). To isolate the effect of \(L\), we also tested \mbox{ES + Allan} at \(\lambda=3/4\). We chose ENSO map error after seeing the first two panels and fixed the tests before extracting the reserved grids.

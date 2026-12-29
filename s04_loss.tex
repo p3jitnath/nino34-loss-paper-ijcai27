@@ -1,0 +1,49 @@
+\section{Methods}
+\label{sec:loss}
+
+\subsection{Trajectory and Variability Targets}
+
+For each starting date, we scored simulated paths against the recorded future. We then pooled the same paths across dates to compare fluctuations with those in the training record \(R\) of \(F\) standardised monthly series.
+
+For each of \(B\) histories, the emulator generated \(M\geq 2\) independent paths. At start \(b\), let \(X_{bm}\) denote path \(m\) and \(Y_b\) the recorded future. Both span \(T\) months, so \(X_{bm},Y_b\in\R^{T\times F}\). Using Euclidean distance \(d\) over all \(TF\) entries, we estimated the energy score (ES) as
+\begin{align}
+ E_b ={}& \frac{1}{M}\sum_{m=1}^M d(X_{bm},Y_b) \nonumber\\
+ &-\frac{\sum_{m\ne n}d(X_{bm},X_{bn})}{2M(M-1)} .
+ \label{eq:es}
+\end{align}
+The first term rewards proximity to \(Y_b\) and the second rewards spread. Excluding self-pairs gives an unbiased estimate for independent draws \cite{ferro_fair_2014}. For a scalar target, \(d\) becomes absolute error and \(E_b\) estimates the continuous ranked probability score (CRPS) \cite{gneiting_scoring_2007}.
+
+\subsection{Changes Between Adjacent Averages}
+
+To compare fluctuations, let \(Z\) denote either the batch \(X\) of \(BM\) paths or the training record \(R\) treated as one long path. For each path \(z\in Z\), we average variable \(j\) over \(h\) months starting at \(t\). The overlapping Allan deviation \cite{riley_handbook_2008} measures changes between adjacent averages,
+\begin{align}
+ \bar z_{t,h,j} &= \frac{1}{h}\sum_{i=0}^{h-1} z_{t+i,j}, \nonumber\\
+ A_{h,j}(Z) &= \sqrt{\tfrac12\av{(\bar z_{t+h,h,j}-\bar z_{t,h,j})^2}} .
+ \label{eq:allan}
+\end{align}
+Angle brackets denote the average over pairs within each path and then across paths. At \(h=12\), for example, we compare months \(1\)--\(12\) with \(13\)--\(24\), then \(2\)--\(13\) with \(14\)--\(25\), giving \(97\) overlapping pairs per \(120\)-month path.
+
+The Haar wavelet gives the two blocks equal and opposite weights. With unit filter norm, its coefficient is \(w=\sqrt{h/2}\,(\bar z_{t+h,h,j}-\bar z_{t,h,j})\). Thus \(A_{h,j}^2=\av{w^2}/h\) uses the uncentred second moment of \(w\), which differs from its empirical variance if its mean is nonzero.
+
+For \(H=\{1,12,24\}\) months, we computed the \(3F\) targets \(A_{h,j}(R)\) once. Adding squared relative errors in \(A_{h,j}(X)\) to the normalised ES gives our loss
+\begin{equation}
+\label{eq:loss}
+ \mathcal L =
+ \frac{\sum_b E_b}{B\sqrt{TF}}+
+ \frac{\lambda}{3F}\sum_{h\in H}\sum_{j=1}^{F}
+ \left(\frac{A_{h,j}(X)}{A_{h,j}(R)}-1\right)^2 .
+\end{equation}
+Dividing ES by \(\sqrt{TF}\) gives root mean square distances. Before taking square roots, we bounded \(A^2\) below by \(10^{-12}\) so the denominator was at least \(10^{-6}\). The weight \(\lambda\) is zero for ES alone and one for \mbox{ES + Allan} unless stated otherwise.
+
+\subsection{Sensitivity to Temporal Scales}
+
+To see how persistence affects the Allan deviation, let \(U,V\) be adjacent \(h\)-month means of a stationary series. The two averages have the same expectation, so \(V-U\) has mean zero. If each has variance \(v_h>0\) and their correlation is \(\rho_h\), Equation~\eqref{eq:allan} gives the population identity
+\begin{align}
+ A_h^2 &= \tfrac12 \E[(V-U)^2] = \tfrac12\operatorname{Var}(V-U) \nonumber\\
+ &= \tfrac12\bigl(\operatorname{Var}(V)+\operatorname{Var}(U)-2\operatorname{Cov}(U,V)\bigr) \nonumber\\
+ &= \tfrac12(2v_h-2\rho_h v_h) = v_h(1-\rho_h).
+ \label{eq:id}
+\end{align}
+Thus a small deviation can reflect weak fluctuations (small \(v_h\)) or strong persistence (\(\rho_h\to1\)).
+
+To choose \(h\), we compared the response to sinusoids of equal amplitude \cite{makdissi_filters_2010}. At \(h=1\) the response peaked at a period of two months. Annual and biennial averages (\(h=12,24\)) instead emphasised sustained changes, with peaks at \(32\) and \(65\) months in the \(2\)--\(8\)-year ENSO range.

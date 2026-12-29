@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:introduction}
+
+An ensemble of forecasts describes how tropical Pacific sea surface temperature (SST) might evolve. Averaging the forecasts, however, can hide how long individual paths stay warm. Sustained warm episodes can alter rainfall as far away as North America and Australia \cite{capotondi_diversity_2015}.
+
+Warm and cool episodes, known as El Ni\~no and La Ni\~na, form part of a recurring shift in SST and winds called the El Ni\~no--Southern Oscillation (ENSO). Researchers track these episodes with the \nino{} index, the mean SST anomaly in the equatorial Pacific bounded by \(5^\circ\mathrm S\) and \(5^\circ\mathrm N\), \(170^\circ\mathrm W\) and \(120^\circ\mathrm W\) \cite{barnston_region_1997}. An anomaly is the departure from the monthly climatology, the long-term mean for that calendar month \cite{lheureux_relative_2024}. An episode can therefore last through a season when SST normally falls.
+
+Estimating how often warming lasts into a second year requires long records. Coupled climate models generate such records by simulating how winds move surface water and how SST affects the winds. To simulate centuries more cheaply, neural emulators learn to predict successive states from the output of a physical model, called the parent \cite{duncan_coupled_2026}.
+
+Matching the parent's mean climate does not guarantee realistic ENSO variability. For example, Rivera Tello et al.~\shortcite{riveratello_enso_2026} found that the first version of SamudrACE reproduced much of the mean tropical Pacific climate of the Geophysical Fluid Dynamics Laboratory's coupled model (GFDL-CM4), but generated weaker, more regular events. Weak events could reflect smaller disturbances or stronger damping, meaning that disturbances decay faster \cite{weeks_damping_2025}.
+
+Figure~\ref{fig:allan-illustration} illustrates how the order of anomalies affects persistence. Both ensembles have the same mean and variance each month. On the left, warm and cool spells last two months, so consecutive two-month averages differ by two units. On the right, warm and cool months alternate, so both averages are zero. The Allan deviation measures these changes within paths.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/temperature-paths}
+\caption{In each illustrative ensemble, two equally likely paths give one warm (\(+1\)) and one cool (\(-1\)) anomaly per month in standardised units. The Allan deviation \(A_h\) measures changes between adjacent \(h\)-month averages within paths. Shading marks the first two months. Figure prepared with AI assistance.}
+\label{fig:allan-illustration}
+\end{figure}
+
+In this study, we tested whether adding an Allan penalty to the energy score improved long simulations. For each history, the energy score measures how well the forecast distribution fits the recorded future. The Allan penalty pools paths across histories to match fluctuations in the training record.
+
+We grouped \(23\) configurations from Phase~6 of the Coupled Model Intercomparison Project (CMIP6) \cite{eyring_cmip_2016} into three panels for the initial comparison, replication and confirmation. To isolate the penalty's effect, we trained two copies of a stochastic multilayer perceptron (MLP) on each of \(24\) records. The primary MLP generated different paths from the same history by drawing fresh noise each month (Figure~\ref{fig:experimental-workflow}).
+
+\begin{figure*}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/training-workflow}
+\caption{Panels group climate model configurations. We split each record into training, validation and test periods, as shown for GFDL-CM4 (annual \nino{} means). Both copies of the primary MLP started from the weights with the lowest validation energy score (ES) and shared histories and noise. Root mean square error (RMSE) and the continuous ranked probability score (CRPS) assess the \nino{} mean and distribution at month six. Trajectory ES assesses all four series over six months. Figure prepared with AI assistance.}
+\label{fig:experimental-workflow}
+\end{figure*}
+
+The key contributions of this study are as follows.
+\begin{enumerate}
+\item \textbf{One loss across timescales:}~We combined the energy score with an Allan penalty at \(1\), \(12\) and \(24\) months, using the same simulated paths for both terms.
+\item \textbf{Tests across simulated climates:}~The penalty reduced mean variability error in all five training settings and improved the primary MLP's estimates of \(12\)-month autocorrelation in each panel.
+\item \textbf{Errors in Pacific SST maps:}~To limit bias, we also penalised ten-year means. In the eight configurations reserved for confirmation, mean SST error fell by \(39.4\%\) relative to the energy score with Allan, or \(13.2\%\) after excluding pairs with large excursions.
+\end{enumerate}
+
+The rest of the paper is structured as follows. Sections~\ref{sec:related-work} and~\ref{sec:loss} review prior work and define the loss. Section~\ref{sec:results} reports the results for indices and maps. Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss their implications and conclude.

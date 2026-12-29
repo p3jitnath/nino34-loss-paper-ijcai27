@@ -1,0 +1,32 @@
+\subsection{Spatial Evaluation of SST}
+
+Regional averages can hide local biases, particularly in the Pacific cold tongue, a cool band along the equator. Trade winds drive surface water westwards, and Earth's Coriolis force deflects it away from the equator on both sides. Colder water rises to replace it through upwelling \cite{vialard_recharge_2025}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Power error} & \multicolumn{2}{c}{SST [\({}^\circ\mathrm C\)]} & Trend & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Loss & ENSO & Fast & East & Map & [\({}^\circ\mathrm C\)/century] & Flags\\
+\midrule
+ES & \(0.492\) & \(0.579\) & \(0.552\) & \(0.903\) & \(1.192\) & \(239\)\\
++Allan & \(0.313\) & {\boldmath\(0.401\)} & \(0.947\) & \(1.262\) & \(1.724\) & \(344\)\\
++\(\tfrac34\) Allan & \(0.306\) & \(0.418\) & \(0.722\) & \(1.043\) & \(1.422\) & \(273\)\\
++\(\tfrac34\) Allan \(+\tfrac14 L\) & {\boldmath\(0.279\)} & \(0.431\) & {\boldmath\(0.358\)} & {\boldmath\(0.765\)} & {\boldmath\(0.978\)} & {\boldmath\(149\)}\\
+\midrule
++Allan & \(0.284\) & {\boldmath\(0.400\)} & \(0.488\) & \(0.808\) & \(0.995\) & ---\\
++\(\tfrac34\) Allan \(+\tfrac14 L\) & {\boldmath\(0.272\)} & \(0.431\) & {\boldmath\(0.350\)} & {\boldmath\(0.701\)} & {\boldmath\(0.849\)} & ---\\
+\bottomrule
+\end{tabular*}
+\caption{Reserved SST maps for \(2{,}560\) pairs (top) and \(2{,}184\) pairs with neither path flagged (bottom). Each penalty augments ES. We report absolute log power errors, absolute mean SST error in the cold tongue (East, \(2^\circ\mathrm S\)--\(2^\circ\mathrm N\), \(150^\circ\mathrm W\)--\(90^\circ\mathrm W\)), map RMSE, root mean square trend (parent \(0.076\degC\) per century) and flagged paths. Bold marks minima in each block.}
+\label{tab:spatial-errors}
+\end{table}
+
+On reserved grids (Table~\ref{tab:spatial-errors}), adding Allan to ES reduced ENSO power error but raised mean SST error in the cold tongue from \(0.552\degC\) to \(0.947\degC\). Constraining ten-year means with \(L\) reduced ENSO power error by \(10.75\%\) relative to full-weight \mbox{ES + Allan} and by \(8.74\%\) at fixed Allan weight (\(3/4\)). Mean SST error in the cold tongue fell to \(0.358\degC\), although fast power error rose.
+
+Across the full map (Table~\ref{tab:spatial-errors}), mean SST error fell from \(1.262\degC\) to \(0.765\degC\). Relative to full-weight \mbox{ES + Allan}, the reduction was \(39.4\%\) across all \(2{,}560\) pairs but \(13.2\%\) for the \(2{,}184\) unflagged pairs in \(143\) fits. All paths remained finite, although \(344\) crossed the flagging threshold without \(L\) and \(149\) with it.
+
+Despite the smaller mean error, temperatures still drifted (Table~\ref{tab:spatial-errors}). Against full-weight \mbox{ES + Allan}, the root mean square trend fell from \(1.724\) to \(0.978\degC\) per century, compared with \(0.076\degC\) in the parents.
