@@ -3,15 +3,15 @@
 
 \subsection{Trajectory and Variability Targets}
 
-For each starting date, we scored simulated paths against the recorded future. We then pooled the same paths across dates to compare fluctuations with those in the training record \(R\) of \(F\) standardised monthly series.
+For each starting date, we scored the ensemble against the recorded future. We then pooled the same paths across dates to compare fluctuations with those in the training record \(R\) of \(F\) standardised monthly series.
 
-For each of \(B\) histories, the emulator generated \(M\geq 2\) independent paths. At start \(b\), let \(X_{bm}\) denote path \(m\) and \(Y_b\) the recorded future. Both span \(T\) months, so \(X_{bm},Y_b\in\R^{T\times F}\). Using Euclidean distance \(d\) over all \(TF\) entries, we estimated the energy score (ES) as
+Given \(B\) histories, the emulator generated \(M\geq 2\) independent paths per history. At start \(b\), let \(X_{bm}\) denote path \(m\) and \(Y_b\) the recorded future. Both span \(T\) months, so \(X_{bm},Y_b\in\R^{T\times F}\). Using Euclidean distance \(d\) over all \(TF\) entries, we estimated ES as
 \begin{align}
  E_b ={}& \frac{1}{M}\sum_{m=1}^M d(X_{bm},Y_b) \nonumber\\
  &-\frac{\sum_{m\ne n}d(X_{bm},X_{bn})}{2M(M-1)} .
  \label{eq:es}
 \end{align}
-The first term rewards proximity to \(Y_b\) and the second rewards spread. Excluding self-pairs gives an unbiased estimate for independent draws \cite{ferro_fair_2014}. For a scalar target, \(d\) becomes absolute error and \(E_b\) estimates the continuous ranked probability score (CRPS) \cite{gneiting_scoring_2007}.
+The first term rewards proximity to \(Y_b\) and the second rewards spread. Excluding self-pairs gives an unbiased estimate for independent draws \cite{ferro_fair_2014}. For a scalar target, \(d\) becomes absolute error and \(E_b\) estimates CRPS \cite{gneiting_scoring_2007}.
 
 \subsection{Changes Between Adjacent Averages}
 
@@ -33,7 +33,7 @@ For \(H=\{1,12,24\}\) months, we computed the \(3F\) targets \(A_{h,j}(R)\) once
  \frac{\lambda}{3F}\sum_{h\in H}\sum_{j=1}^{F}
  \left(\frac{A_{h,j}(X)}{A_{h,j}(R)}-1\right)^2 .
 \end{equation}
-Dividing ES by \(\sqrt{TF}\) gives root mean square distances. Before taking square roots, we bounded \(A^2\) below by \(10^{-12}\) so the denominator was at least \(10^{-6}\). The weight \(\lambda\) is zero for ES alone and one for \mbox{ES + Allan} unless stated otherwise.
+Dividing ES by \(\sqrt{TF}\) gives root mean square distances. Before taking square roots, we bounded \(A^2\) below by \(10^{-12}\) so the denominator was at least \(10^{-6}\). The weight \(\lambda\) is zero for ES alone and one for \mbox{ES + Allan} unless stated otherwise. We used AI assistance to implement Equation~\eqref{eq:loss}.
 
 \subsection{Sensitivity to Temporal Scales}
 

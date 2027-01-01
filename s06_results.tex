@@ -62,7 +62,7 @@ Reserved & \(1.335\) & {\boldmath\(1.249\)} & \(1.916\) & {\boldmath\(1.720\)}\\
 
 \subsection{Variability and Forecast Accuracy}
 
-For the primary MLP, \mbox{ES + Allan} gave the lowest pooled variability error \(D\) on all three panels among the four losses in Table~\ref{tab:primary-results}. Compared with ES alone, \(D\) fell by \(37.0\%\) on the original panel, \(24.3\%\) on the replication panel and \(37.7\%\) on the reserved panel. The reductions relative to \mbox{ES + Lag} were smaller (\(1.0\%\) to \(2.3\%\)), and all three paired intervals included zero. This ranking applies to the default weights in Table~\ref{tab:primary-results}. Other penalties and regression models sometimes gave lower \(D\) in separate tests.
+At the default weights (Table~\ref{tab:primary-results}), \mbox{ES + Allan} gave the primary MLP the lowest pooled variability error \(D\) of the four losses on every panel. Relative to ES alone, \(D\) fell by \(37.0\%\) on the original panel, \(24.3\%\) on the replication panel and \(37.7\%\) on the reserved panel. The reductions relative to \mbox{ES + Lag} were smaller (\(1.0\%\) to \(2.3\%\)), and all three paired intervals included zero. Other penalties and regression models sometimes gave lower \(D\) in separate tests.
 
 The improvement over ES alone persisted when we scored paths individually (Table~\ref{tab:primary-results}). Adding Allan lowered \(D\) in \(21\) of \(23\) configurations and \(D_{\rm path}\) in \(22\). Only MIROC6 had higher pathwise error. On the reserved panel, the interval for the reduction in \(D\) was \([24.2,41.4]\%\) across seeds and parent blocks (Figure~\ref{fig:variability-errors}) and \([27.9,47.0]\%\) across configurations.
 
@@ -86,7 +86,7 @@ ES alone & \(0\) & \(0.2173\) & \(0.2549\) & \(0.2680\) & \(89.6\)\\
 \(1,12,24\) & \(1\) & {\boldmath\(0.1369\)} & {\boldmath\(0.1930\)} & {\boldmath\(0.1670\)} & \(94.2\)\\
 \bottomrule
 \end{tabular*}
-\caption{Primary MLP after \(30\) updates with the energy score (ES) alone or with an Allan penalty. Each averaging length \(h\) receives an equal share of \(\lambda\). ENSO power on the reserved panel is a percentage of parent power. Bold marks the lowest pooled error \(D\) and the power closest to \(100\%\).}
+\caption{Primary MLP after \(30\) updates with ES alone or with an Allan penalty. Each averaging length \(h\) receives an equal share of \(\lambda\). ENSO power on the reserved panel is a percentage of parent power. Bold marks the lowest pooled error \(D\) and the power closest to \(100\%\).}
 \label{tab:allan-scales}
 \end{table}
 
@@ -108,7 +108,7 @@ ES alone & \(0\) & \(0.2173\) & \(0.2549\) & \(0.2680\) & \(89.6\)\\
 \(16\) & \(0.1318\) & \(0.61221\) & \(0.34880\) & \(0.43433\) & \(0.1937\) & \(0.61659\) & \(0.35389\) & \(0.40720\) & \(0.1674\) & \(0.63180\) & \(0.36117\) & \(0.40788\)\\
 \bottomrule
 \end{tabular*}
-\caption{Effect of the three-scale Allan weight \(\lambda\) on the primary MLP. A weight of zero gives the energy score (ES) alone. Lower values indicate smaller pooled variability error \(D\) or better forecasts. Root mean square error (RMSE) and the continuous ranked probability score (CRPS) measure \nino{} errors in \({}^\circ\mathrm C\) at month six. Normalised trajectory ES covers all four series over six months. Bold marks column minima at the precision shown.}
+\caption{Effect of the three-scale Allan weight \(\lambda\) on the primary MLP. A weight of zero gives ES alone. Lower values indicate smaller pooled variability error \(D\) or better forecasts. At month six, RMSE assesses the \nino{} mean and CRPS its distribution, both in \({}^\circ\mathrm C\). Normalised trajectory ES covers all four series over six months. Bold marks column minima at the precision shown.}
 \label{tab:penalty-weights}
 \end{table*}
 
@@ -116,9 +116,9 @@ ES alone & \(0\) & \(0.2173\) & \(0.2549\) & \(0.2680\) & \(89.6\)\\
 
 Fast power error fell by \(63.6\%\) to \(66.9\%\) (Table~\ref{tab:error-components}). ENSO power error also fell on the original and reserved panels but rose by \(4.6\%\) in replication. Without fast power, \(D\) fell by \(21.2\%\) on the original panel and \(22.0\%\) on the reserved panel but rose by \(1.3\%\) in replication.
 
-Power alone cannot tell us how long warm or cool anomalies lasted. Across panels (Table~\ref{tab:error-components}), Allan reduced error in \(12\)-month autocorrelation but increased error in seasonal contrast.
+Power alone cannot reveal episode duration. On every panel (Table~\ref{tab:error-components}), Allan reduced \(12\)-month autocorrelation error but increased seasonal contrast error.
 
-On the reserved panel (Table~\ref{tab:episode-persistence}), the share of warm episodes reaching a second year rose by \(2.9\) percentage points and that of cool episodes rose by \(3.5\) points. Both shares remained below the parent values. Across all three panels, errors in the full duration distributions fell in three of six comparisons.
+On the reserved panel (Table~\ref{tab:episode-persistence}), adding Allan to ES raised the share of warm episodes reaching a second year by \(2.9\) percentage points (paired interval \([1.4,4.3]\)) and the share of cool episodes by \(3.5\) points (\([1.9,5.1]\)). With Allan, \(44.5\%\) of warm episodes and \(40.2\%\) of cool episodes persisted, compared with \(49.4\%\) and \(46.8\%\) in the parents. Across panels, errors in the full duration distributions fell in three of six comparisons.
 
 \subsection{Averaging Lengths and Weights}
 

@@ -3,9 +3,9 @@
 
 We used member \texttt{r1i1p1f1} of each CMIP6 pre-industrial control run, in which greenhouse gas concentrations and other external influences stay fixed. In each run, we tracked SST (\texttt{tos}) in \nino{} and the cooler eastern Pacific, eastward wind stress (\texttt{tauu}, wind force per unit ocean area) and equatorial sea level (\texttt{zos}), which reflects changes in warm water volume \cite{bosc_waves_2008}.
 
-Seven configurations formed the original panel. One, the Community Earth System Model version~2, supplied two disjoint records. We repeated the comparison on eight more configurations (replication panel). Before training on the final eight (reserved panel), we fixed the main losses, scales, schedule and metrics. We examined penalty weights, forecast distributions and physical behaviour after seeing all panels.
+We first compared losses on the original panel of seven configurations. One configuration, the Community Earth System Model version~2, supplied two disjoint records. We repeated the comparison on eight more configurations (replication panel). Before training on the final eight (reserved panel), we fixed the main losses, scales, schedule and metrics. We examined penalty weights, forecast distributions and physical behaviour after seeing all panels.
 
-Within each record (Figure~\ref{fig:experimental-workflow}), we trained on the first \(300\) years, validated on the next \(50\) and tested on the last \(150\). We estimated calendar-month means and anomaly standard deviations on the training period to standardise all three periods. Each history and its targets stayed within one period.
+Within each \(500\)-year record (Figure~\ref{fig:experimental-workflow}), we trained a separate MLP on the first \(300\) years, validated on the next \(50\) and tested on the last \(150\). We estimated calendar-month means and anomaly standard deviations on the training period to standardise all three periods. Each history and its targets stayed within one period.
 
 \subsection{Paired Training Runs}
 \label{sec:training}
@@ -36,11 +36,11 @@ The pooled error \(D\) penalises doubling and halving equally. Scoring paths sep
 
 We also ran \mbox{SamudrACE2}-CM4, a global emulator with about \(315\) million parameters \cite[Figure~1]{duncan_samudrace_2026}, using the released checkpoint \cite{allen_samudrace_2026}. We trained the primary MLP on the same \(80\) GFDL-CM4 control years (\(156\)--\(235\)) and validated on years \(236\)--\(240\). Training for \mbox{SamudrACE2} also included scenarios with rising carbon dioxide. We scored one global path (years \(255\)--\(404\)) and all primary MLP paths against years \(501\)--\(650\).
 
-To examine persistence and seasonality, we measured \(12\)-month autocorrelation and the ratio of November--January to March--May standard deviations.
+We used \(12\)-month autocorrelation to measure how strongly anomalies a year apart were related. To assess seasonal contrast, we divided the November--January standard deviation by its March--May counterpart.
 
 We also counted El Ni\~no and La Ni\~na episodes, defined by at least five consecutive three-month running means of \nino{} at or above \(+0.5\degC\) or at or below \(-0.5\degC\), respectively \cite[Figure~4]{lheureux_relative_2024}. Episodes reaching a second year had at least \(13\) qualifying months. We excluded episodes touching block boundaries and summed absolute differences in cumulative duration probabilities for each phase.
 
-For forecasts, the primary MLP used \(24\) months of history at \(1{,}771\) test dates. We computed month-six \nino{} root mean square error (RMSE) using the mean across \(20\) fits with \(16\) members each. Within each fit, fair CRPS scored \nino{} at month six, while normalised trajectory ES scored all four variables jointly over six months.
+For forecasts, the primary MLP used \(24\) months of history at \(1{,}771\) test dates. We computed RMSE for \nino{} at month six from the mean across \(20\) fits with \(16\) members each. Within each fit, fair CRPS scored \nino{} at month six, while normalised trajectory ES scored all four variables jointly over six months.
 
 \subsection{Uncertainty in Error Estimates}
 
@@ -51,7 +51,7 @@ For second-year persistence, we resampled configurations, paired fits and parent
 \begin{figure*}[!h]
 \centering
 \includegraphics[width=\linewidth]{figures/variability-errors}
-\caption{Reduction in \nino{} variability error \(D\) after adding the Allan penalty to the energy score (ES). Dots show estimates and bars show \(95\%\) intervals from paired resampling of seeds and parent blocks. We first trained the primary MLP on \(24\)-month paths. All five settings then used \(120\)-month paths, with only noise amplitudes changing in the compact network. GRU denotes a gated recurrent unit. Figure prepared with AI assistance.}
+\caption{Reduction in \nino{} variability error \(D\) after adding the Allan penalty to ES. Dots show estimates and bars show \(95\%\) intervals from paired resampling of seeds and parent blocks. We first trained the primary MLP on \(24\)-month paths. All five settings then used \(120\)-month paths, with only noise amplitudes changing in the compact network. GRU denotes a gated recurrent unit. Figure prepared with AI assistance.}
 \label{fig:variability-errors}
 \end{figure*}
 
@@ -70,7 +70,7 @@ Replication & \(0.2549\) & \(0.2538\) & \(0.1950\) & {\boldmath\(0.1930\)} & \(6
 Reserved & \(0.2680\) & \(0.2401\) & \(0.1709\) & {\boldmath\(0.1670\)} & \(8/8\) & \(8/8\) & \(37.68\) & \([27.9,47.0]\) & {\boldmath\(0.6274\)} & \(0.6277\) & \(+0.056\) & \([-0.223,\phantom{-}0.349]\)\\
 \bottomrule
 \end{tabular*}
-\caption{Primary MLP test scores by panel of climate model configurations. We added a penalty on standard deviations (SD), lagged changes (Lag) or Allan deviations to the energy score (ES). Wins count configurations where \mbox{ES + Allan} improved on ES alone after pooling paths (\(D\)) or scoring them individually (\(D_{\rm path}\)). Paired \(95\%\) intervals compare these two losses by resampling configurations for \(D\) and start dates for six-month root mean square error (RMSE). All three paired intervals for \(D\) reductions relative to \mbox{ES + Lag} included zero. Bold marks the lowest error in each group per row.}
+\caption{Primary MLP test scores by panel of climate model configurations. We added a penalty on standard deviations (SD), lagged changes (Lag) or Allan deviations to ES. Wins count configurations where \mbox{ES + Allan} improved on ES alone after pooling paths (\(D\)) or scoring them individually (\(D_{\rm path}\)). Paired \(95\%\) intervals compare these two losses by resampling configurations for \(D\) and start dates for six-month RMSE. All three paired intervals for \(D\) reductions relative to \mbox{ES + Lag} included zero. Bold marks the lowest error in each group per row.}
 \label{tab:primary-results}
 \end{table*}
 

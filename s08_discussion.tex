@@ -17,6 +17,10 @@ Longer averages retain sustained warming as rapid reversals cancel. At fixed mon
 
 \subsection{Regional and Global Comparisons}
 
-On \nino{} (Table~\ref{tab:coupled-comparison}), the primary MLP with Allan came within \(0.001\) of one \mbox{SamudrACE2} path. The global emulator reproduced ENSO power more closely, while the primary MLP better reproduced rapid fluctuations. Their similar errors on one index tell us little about how well they reproduce interactions between winds and SST.
+On \nino{} (Table~\ref{tab:coupled-comparison}), the primary MLP with Allan came within \(0.001\) of one \mbox{SamudrACE2} path. The global emulator reproduced ENSO power more closely, while the primary MLP better reproduced rapid fluctuations.
 
-Accurate fluctuations can coexist with biased temperatures because constant offsets cancel in each difference. Constraining ten-year means cut mean SST error by \(39.4\%\), or \(13.2\%\) after paired exclusions (Table~\ref{tab:spatial-errors}). Yet the root mean square trend reached \(0.978\degC\) per century against \(0.076\degC\) in the parents. In century-scale studies, this drift could obscure warming due to rising greenhouse gas concentrations.
+The middle \(90\%\) of primary MLP errors with Allan spanned \([0.180,0.533]\) (Table~\ref{tab:coupled-comparison}), but a single global path gave no estimate of the spread across runs.
+
+The two models also differed in scope. The primary MLP predicted four regional series, whereas \mbox{SamudrACE2} simulated the coupled ocean and atmosphere under both fixed and rising carbon dioxide concentrations. Agreement on one index cannot establish how well either model represents interactions between winds and SST.
+
+Accurate fluctuations can coexist with biased temperatures because constant offsets cancel in each difference. On reserved grids (Table~\ref{tab:spatial-errors}), constraining ten-year means reduced mean SST error by \(39.4\%\) relative to \mbox{ES + Allan} at \(\lambda=1\), or \(13.2\%\) after paired exclusions. Yet the root mean square trend reached \(0.978\degC\) per century against \(0.076\degC\) in the parents. In century-scale studies, this drift could obscure warming due to rising greenhouse gas concentrations.
